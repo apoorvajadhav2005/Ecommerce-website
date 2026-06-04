@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login • AmrutaSilkandSaree</title>
+  <style>
+    body{font-family:Arial,sans-serif; background:#f9f9f9; padding:60px;}
+    .card{max-width:420px;margin:0 auto; background:#fff; padding:28px; border-radius:10px; box-shadow:0 8px 20px rgba(0,0,0,0.1);}
+    h2{color:#a30152; margin-bottom:18px;}
+    label{display:block; margin:12px 0 4px; font-weight:600;}
+    input{width:100%; padding:10px; border:1px solid #ccc; border-radius:6px;}
+    button{margin-top:18px; width:100%; padding:12px; border:none; background:#a30152; color:#fff; border-radius:6px; cursor:pointer;}
+    p{margin-top:14px; font-size:14px;}
+    a{color:#a30152;}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Login to your account</h2>
+    <form method="post" action="login.php">
+      <label>Email</label>
+      <input type="email" name="email" required>
+      <label>Password</label>
+      <input type="password" name="password" required>
+      <button type="submit">Login</button>
+    </form>
+    <p>New customer? <a href="register.html">Sign up</a>.</p>
+  </div>
+</body>
+</html>

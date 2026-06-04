@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Owner Panel - Add Saree | AmrutaSilkandSaree</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Georgia, serif; }
+    body { background: #fdf6f9; min-height: 100vh; }
+
+    .top-bar {
+      background: #a30152;
+      color: white;
+      padding: 16px 40px;
+      font-size: 22px;
+      font-family: cursive;
+      letter-spacing: 1px;
+    }
+
+    .container { max-width: 620px; margin: 40px auto; padding: 0 20px; }
+
+    h2 { color: #a30152; font-size: 22px; margin-bottom: 24px; }
+
+    .success-msg {
+      background: #e8f5e9; border: 1px solid #a5d6a7;
+      color: #2e7d32; padding: 12px 16px; border-radius: 8px;
+      margin-bottom: 20px; font-size: 14px;
+    }
+
+    .card {
+      background: white; border-radius: 12px;
+      padding: 30px; box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    }
+
+    label {
+      display: block; font-size: 13px; font-weight: bold;
+      color: #555; margin-top: 18px; margin-bottom: 5px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="file"],
+    select,
+    textarea {
+      width: 100%; padding: 10px 12px;
+      border: 1px solid #ddd; border-radius: 6px;
+      font-size: 14px; font-family: Georgia, serif;
+      background: #fafafa;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none; border-color: #a30152;
+      background: white;
+    }
+
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+    button[type="submit"] {
+      width: 100%; margin-top: 24px; padding: 14px;
+      background: #a30152; color: white;
+      border: none; border-radius: 8px;
+      font-size: 16px; cursor: pointer;
+      font-family: Georgia, serif;
+      transition: background 0.2s;
+    }
+    button[type="submit"]:hover { background: #c96a9a; }
+
+    .hint { font-size: 12px; color: #999; margin-top: 4px; }
+
+    .view-link {
+      display: block; text-align: center; margin-top: 20px;
+      color: #a30152; text-decoration: none; font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="top-bar">AmrutaSilkandSaree — Owner Panel</div>
+
+<div class="container">
+  <h2>Add New Saree</h2>
+
+  <div id="successMsg" style="display:none" class="success-msg">
+    Saree added successfully to the database!
+  </div>
+
+  <script>
+    if (new URLSearchParams(window.location.search).get('added') === '1') {
+      document.getElementById('successMsg').style.display = 'block';
+    }
+  </script>
+
+  <div class="card">
+    <form action="add_saree.php" method="POST" enctype="multipart/form-data">
+
+      <label>Saree Name *</label>
+      <input type="text" name="name" placeholder="e.g. Paithani Blue Silk" required>
+
+      <label>Category *</label>
+      <select name="category" required>
+        <option value="">-- Select Category --</option>
+        <option value="Paithani">Paithani</option>
+        <option value="Banarasi">Banarasi</option>
+        <option value="Kanjivaram">Kanjivaram</option>
+        <option value="Casual">Casual Wear</option>
+        <option value="Designer">Designer</option>
+        <option value="Exclusive">Exclusive</option>
+        <option value="Party Wear">Party Wear</option>
+        <option value="Occasion">Occasion Wear</option>
+        <option value="Under 499">Under ₹499</option>
+        <option value="Dress">Dress</option>
+      </select>
+
+      <label>Photo *</label>
+      <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" required>
+      <p class="hint">Accepted: JPG, PNG, WEBP. Keep file size under 2MB.</p>
+
+      <div class="row-2">
+        <div>
+          <label>Selling Price (₹) *</label>
+          <input type="number" name="price" min="1" step="1" placeholder="e.g. 1499" required>
+        </div>
+        <div>
+          <label>Cost Price (₹)</label>
+          <input type="number" name="cost_price" min="0" step="1" placeholder="e.g. 800">
+          <p class="hint">Used to calculate profit</p>
+        </div>
+      </div>
+
+      <label>Stock Available (pieces)</label>
+      <input type="number" name="stock" min="0" placeholder="e.g. 20" value="0">
+
+      <label>Description</label>
+      <textarea name="description" rows="3"
+        placeholder="e.g. Pure silk handwoven Paithani with peacock border..."></textarea>
+
+      <button type="submit">Add Saree to Database</button>
+    </form>
+  </div>
+
+  <a class="view-link" href="view_sarees.php">View all sarees in database →</a>
+  <a class="view-link" href="admin_orders.php">View all orders →</a>
+</div>
+
+</body>
+</html>

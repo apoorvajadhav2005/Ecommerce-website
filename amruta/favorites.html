@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>My Favorites • AmrutaSilkandSaree</title>
+  <link rel="stylesheet" href="website/home/mystyle.css">
+  <style>
+    .container { max-width: 940px; margin: 60px auto; padding: 20px; }
+    .fav-item { display:flex; gap:16px; align-items:center; border:1px solid #ddd; padding:12px; border-radius:10px; margin-bottom:12px; background:#fff; }
+    .fav-item img { width: 100px; height: 100px; object-fit: cover; border-radius: 8px; }
+    .fav-info { flex:1; }
+    .fav-info h3 { margin:0 0 8px; }
+    .fav-info p { margin:4px 0; }
+    .empty { background:#fff; padding:40px; border-radius:12px; box-shadow:0 2px 16px rgba(0,0,0,0.12); text-align:center; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1>Your Favorites</h1>
+  <p><a href="website/home/index.html" class="link">Back to Shopping</a> | <a href="cart.html" class="link">View Cart</a></p>
+  <div id="favoritesList"></div>
+</div>
+
+<script>
+function formatRupees(x){ return '₹' + Number(x).toLocaleString('en-IN'); }
+
+async function loadFavorites() {
+  const root = document.getElementById('favoritesList');
+  try {
+    const resp = await fetch('/amruta/get_favorites.php');
+    const data = await resp.json();
+    if (data.error) {
+      root.innerHTML = '<div class="empty">Please <a href="login.html">log in</a> to view and save your favorite sarees.</div>';
+      return;
+    }
+    if (!data || data.length === 0) {
+      root.innerHTML = '<div class="empty">No favorite sarees found yet. Add favorites from product pages.</div>';
+      return;
+    }
+
+    root.innerHTML = data.map(item => `
+      <div class="fav-item">
+        <img src="${item.photo_url}" alt="${item.name}">
+        <div class="fav-info">
+          <h3>${item.name}</h3>
+          <p>Price: ${formatRupees(item.price)}</p>
+          <p>Stock: ${item.stock}</p>
+        </div>
+        <div>
+          <button onclick="removeFavorite(${item.saree_id})">Remove</button>
+        </div>
+      </div>
+    `).join('');
+  } catch (err) {
+    const localIds = JSON.parse(localStorage.getItem('amruta_favorites') || '[]');
+    if (!localIds.length) {
+      root.innerHTML = '<div class="empty">No favorites yet.</div>';
+      return;
+    }
+    root.innerHTML = '<div class="empty">Please login & refresh to load favorite sarees saved to your account.</div>';
+  }
+}
+
+async function removeFavorite(id) {
+  try {
+    await fetch('/amruta/toggle_favorite.php', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+      body: 'saree_id=' + encodeURIComponent(id)
+    });
+  } catch (err) {
+    // ignore
+  }
+  const current = JSON.parse(localStorage.getItem('amruta_favorites') || '[]').filter(x => x !== id);
+  localStorage.setItem('amruta_favorites', JSON.stringify(current));
+  loadFavorites();
+  document.querySelectorAll('.fav-count').forEach(el => el.textContent = current.length);
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  loadFavorites();
+});
+</script>
+</body>
+</html>

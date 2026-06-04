@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Shopping Cart • AmrutaSilkandSaree</title>
+  <link rel="stylesheet" href="website/home/mystyle.css">
+  <style>
+    .container { max-width: 940px; margin: 60px auto; padding: 20px; }
+    .cart-header { display:flex; justify-content:space-between; align-items:center; }
+    .cart-items { margin-top:20px; border-collapse: collapse; width:100%; }
+    .cart-items th, .cart-items td { border:1px solid #ddd; padding:12px; text-align:left; }
+    .cart-items th { background:#a30152; color:#fff; }
+    .checkout { margin-top:30px; background:#fff; padding:18px; box-shadow:0 4px 16px rgba(0,0,0,0.08); border-radius:10px; }
+    .checkout label { display:block; margin-bottom:6px; }
+    .checkout input, .checkout textarea, .checkout select { width:100%; padding:10px; margin-bottom:12px; border:1px solid #ccc; border-radius:6px; }
+    .checkout button { width:100%; padding:13px; background:#a30152; color:#fff; border:none; border-radius:8px; cursor:pointer; }
+    .empty { background:#fff; padding:40px; border-radius:12px; box-shadow:0 2px 16px rgba(0,0,0,0.12); text-align:center; }
+    a.link { color:#a30152; text-decoration:none; font-weight:700; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="cart-header">
+    <h1>My Cart</h1>
+    <div>
+      <a class="link" href="website/home/index.html">Continue shopping</a> | 
+      <a class="link" href="login.html">Login</a> | 
+      <a class="link" href="logout.php">Logout</a>
+    </div>
+  </div>
+
+  <div id="cartSection"></div>
+</div>
+
+<script>
+function getCart() {
+  return JSON.parse(localStorage.getItem('amruta_cart') || '[]');
+}
+function saveCart(cart) {
+  localStorage.setItem('amruta_cart', JSON.stringify(cart));
+}
+function formatRupees(x){ return '₹' + Number(x).toLocaleString('en-IN'); }
+function renderCart(){
+  const cart = getCart();
+  const root = document.getElementById('cartSection');
+  if(!cart.length){
+    root.innerHTML = '<div class="empty"><h2>Your cart is empty</h2><p><a class="link" href="website/home/index.html">Browse sarees now</a></p></div>';
+    return;
+  }
+  let subtotal=0;
+  let rows='';
+  cart.forEach(item=>{
+    const itemTotal = item.price*item.quantity;
+    subtotal += itemTotal;
+    rows += `<tr><td>${item.name}</td><td>${formatRupees(item.price)}</td><td><input type="number" min="1" value="${item.quantity}" data-id="${item.id}" class="qty"></td><td>${formatRupees(itemTotal)}</td><td><button data-id="${item.id}" class="remove">Remove</button></td></tr>`;
+  });
+  root.innerHTML = `
+    <table class="cart-items"><thead><tr><th>Product</th><th>Price</th><th>Qty</th><th>Total</th><th>Remove</th></tr></thead><tbody>${rows}</tbody></table>
+    <div class="checkout">
+      <h3>Order Summary</h3>
+      <p>Subtotal: <strong>${formatRupees(subtotal)}</strong></p>
+      <form action="place_order.php" method="post" onsubmit="prepareOrder(event)">
+        <label>Shipping address (required)</label>
+        <textarea name="address" required></textarea>
+        <label>Payment method</label>
+        <select name="payment_method">
+          <option>Cash on Delivery</option>
+          <option>Online Payment</option>
+          <option>UPI</option>
+        </select>
+        <input type="hidden" name="cart_json" id="cart_json_field">
+        <button type="submit">Place Order</button>
+      </form>
+    </div>`;
+
+  document.querySelectorAll('.remove').forEach(btn=>btn.addEventListener('click', e=>{
+    const id = parseInt(e.target.dataset.id);
+    const updated = cart.filter(i=>i.id!==id);
+    saveCart(updated);
+    renderCart();
+  }));
+
+  document.querySelectorAll('.qty').forEach(inp=>inp.addEventListener('change', e=>{
+    const id = parseInt(e.target.dataset.id);
+    const qty = Math.max(1, parseInt(e.target.value)||1);
+    const item = cart.find(i=>i.id===id);
+    if(item){ item.quantity=qty; saveCart(cart); renderCart(); }
+  }));
+}
+
+function prepareOrder(e){
+  document.getElementById('cart_json_field').value = JSON.stringify(getCart());
+}
+
+renderCart();
+</script>
+</body>
+</html>
